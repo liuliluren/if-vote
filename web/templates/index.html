@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Vote - Internal Voting System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Top Navigation Bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <span class="whoami-label">Who am I:</span>
+                <span id="whoamiDisplay" class="whoami-value">-</span>
+            </div>
+            <div class="top-bar-right">
+                <button onclick="handleLogout()" class="btn-logout">Sign Out</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>🏆 Tech Vote</h1>
+            <p>Vote for the next technology sharing topic!</p>
+        </header>
+
+        <div class="voting-section">
+            <h2>Vote for Your Favorite Topic</h2>
+            <div id="topics" class="topics-container">
+                <div class="loading">Loading topics...</div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <h2>Live Results</h2>
+            <div id="results" class="results-container">
+                <div class="loading">Loading results...</div>
+            </div>
+            <div class="total-votes">
+                Total Votes: <span id="totalVotes">0</span>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <div id="status" class="status-message"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

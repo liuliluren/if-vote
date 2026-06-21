@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package vote;
+
+option go_package = "github.com/if-voting-app-main/pkg/proto";
+
+// VoteService handles voting operations
+service VoteService {
+  // CastVote handles a vote submission
+  rpc CastVote(CastVoteRequest) returns (CastVoteResponse);
+  
+  // GetResults returns current voting results
+  rpc GetResults(GetResultsRequest) returns (GetResultsResponse);
+  
+  // GetUserVote returns a user's current vote status
+  rpc GetUserVote(GetUserVoteRequest) returns (GetUserVoteResponse);
+  
+  // StreamResults streams voting results to connected clients
+  rpc StreamResults(StreamResultsRequest) returns (stream StreamResultsResponse);
+}
+
+message CastVoteRequest {
+  string user_id = 1;
+  string topic_id = 2;
+  int64 timestamp = 3;
+  string request_id = 4; // idempotency key
+}
+
+message CastVoteResponse {
+  bool success = 1;
+  string message = 2;
+  map<string, int64> results = 3;
+  int64 version = 4; // current version for optimistic locking
+}
+
+message GetResultsRequest {}
+
+message GetResultsResponse {
+  map<string, int64> results = 1;
+  int64 total_votes = 2;
+  int64 version = 3;
+}
+
+message GetUserVoteRequest {
+  string user_id = 1;
+}
+
+message GetUserVoteResponse {
+  bool has_voted = 1;
+  string topic_id = 2;
+  int64 version = 3;
+}
+
+message StreamResultsRequest {
+  string client_id = 1;
+}
+
+message StreamResultsResponse {
+  map<string, int64> results = 1;
+  int64 total_votes = 2;
+  int64 version = 3;
+}

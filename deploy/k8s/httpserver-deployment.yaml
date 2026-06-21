@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpserver
+  namespace: voting-system
+
+  labels:
+    app: httpserver
+    service: voting-system
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: httpserver
+  template:
+    metadata:
+      labels:
+        app: httpserver
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: httpserver
+        image: if-voting/httpserver:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 9090
+          name: metrics
+        env:
+        - name: HTTP_SERVER_PORT
+          value: "8080"
+        - name: GRPC_SERVER_PORT
+          value: "50051"
+        - name: GRPC_SERVER_ADDR
+          value: "grpcserver:50051"
+        - name: GRPC_SERVICE_NAME
+          value: "grpcserver"
+        - name: REDIS_ADDR
+          value: "redis:6379"
+        - name: METRICS_PORT
+          value: "9090"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: K8S_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpserver
+  namespace: voting-system
+  labels:
+    app: httpserver
+    service: voting-system
+spec:
+  selector:
+    app: httpserver
+
+  ports:
+  - port: 80
+    targetPort: 8080
+    name: http
+    nodePort: 30080
+  - port: 9090
+    targetPort: 9090
+    name: metrics
+  type: NodePort

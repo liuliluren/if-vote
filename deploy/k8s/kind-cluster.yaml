@@ -1,0 +1,27 @@
+# Kind 集群配置文件
+# 用于在本地搭建一个 3 节点的 Kubernetes 集群，用于测试和开发
+# 使用方式：kind create cluster --config kind-cluster.yaml
+#
+# 集群结构：
+#   - 1 个 control-plane 节点（主节点）
+#   - 2 个 worker 节点（工作节点）
+#   - 总共 3 个节点，满足多 Pod 调度需求
+#
+# 端口映射说明：
+#   - HTTPServer 的 NodePort 30080 → 宿主机 8200
+#   - 这样可以通过 http://localhost:8200 访问 Web UI
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: voting-cluster
+nodes:
+- role: control-plane
+  extraPortMappings:
+  - containerPort: 30080
+    hostPort: 8200
+    protocol: TCP
+  - containerPort: 30081
+    hostPort: 8201
+    protocol: TCP
+- role: worker
+- role: worker
