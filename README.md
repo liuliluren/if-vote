@@ -6,8 +6,8 @@
 
 ```
 Browser ──HTTP──▶ HTTPServer ──gRPC──▶ gRPCServer ──Lua──▶ Redis
-   ▲                                                         │
-   └──────────── SSE 实时推送 ◀────────── Redis Pub/Sub ◀─────┘
+   ▲                  │                                      │
+   └──────────── SSE 实时推送 ─────────── Redis Pub/Sub ◀─────┘
 ```
 
 - **HTTPServer**（3 Pods）：HTTP 网关，接收前端请求，通过 gRPC 调用 gRPCServer
