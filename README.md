@@ -15,37 +15,27 @@ Browser ──HTTP──▶ HTTPServer ──gRPC──▶ gRPCServer ──Lua�
 - **Redis**：存储投票状态，通过 Pub/Sub 广播变更
 - **SSE 推送**：HTTPServer 订阅 Redis Pub/Sub，将结果实时推送给浏览器
 
-## 快速启动
-
-```bash
-# Docker Compose 一键启动
-make docker-up
-
-# 访问 http://localhost:8080
-```
-
 ## 项目结构
 
 ```
 if-voting-app-main/
 ├── cmd/
 │   ├── httpserver/       # HTTP 服务入口（无状态，接收前端请求）
-│   └── grpcserver/       # gRPC 服务入口（处理数据读写）
+│   └── grpcserver/       # gRPC 服务入口
 ├── internal/
 │   ├── api/              # HTTP handler + gRPC service + Fallback handler
-│   ├── config/           # 配置管理（环境变量驱动）
-│   ├── middleware/       # HTTP 中间件（CORS、Metrics、Logging）
+│   ├── config/           # 配置管理
+│   ├── middleware/       # HTTP 中间件
 │   └── model/            # 数据模型定义
 ├── pkg/
 │   ├── metrics/          # Prometheus 指标定义
 │   ├── proto/            # gRPC protobuf 定义
 │   └── redisutil/        # Redis 客户端 + Lua 原子脚本
-├── web/                  # 前端静态文件（HTML/CSS/JS）
+├── web/                  # 前端静态文件
 ├── build/                # Dockerfile
 ├── deploy/               # 部署配置
 │   ├── k8s/              # Kubernetes YAML
 │   └── local/            # Prometheus/Grafana 本地配置
-├── docs/                 # 文档
 ├── Makefile              # 构建/部署/测试
 └── docker-compose.yml    # 本地 Docker Compose
 ```
@@ -79,11 +69,13 @@ Lua 脚本在 Redis 单线程中执行，保证原子性。`X-Request-ID` 实现
 # Kind 本地集群一键部署（首次）
 make kind-bootstrap
 
-# 代码变更后重新部署
+# 仅更新部署修改后的代码
 make kind-deploy
 
 # 清理
 make kind-destroy
+
+# 访问 http://localhost:8080
 ```
 
 ## 测试
